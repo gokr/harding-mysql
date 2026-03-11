@@ -1,0 +1,8 @@
+#!/usr/bin/env harding
+#
+# MySQL Bootstrap - Loads MySQL classes
+#
+
+Harding load: "lib/mysql/Connection.hrd".
+Harding load: "lib/mysql/Result.hrd".
+Harding load: "lib/mysql/Error.hrd".

@@ -1,0 +1,16 @@
+#!/usr/bin/env harding
+#
+# MySQL Error class
+#
+
+MysqlError := Exception derive: #().
+
+MysqlError class>>new: message [
+    ^super new initialize: message
+].
+
+MysqlError>>initialize: message [
+    super initialize.
+    self message: message.
+    ^self
+].

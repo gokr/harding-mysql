@@ -1,0 +1,74 @@
+#!/usr/bin/env harding
+#
+# MySQL Connection class
+#
+
+MysqlConnection := Object derive: #().
+
+# Class methods
+MysqlConnection class>>new [
+    <primitive mysqlConnectionNew>
+    ^self
+].
+
+MysqlConnection class>>open: connectionString [
+    | conn |
+    conn := self new.
+    conn connect: connectionString.
+    ^conn
+].
+
+MysqlConnection class>>open: connectionString user: user [
+    | conn |
+    conn := self new.
+    conn connect: connectionString user: user.
+    ^conn
+].
+
+MysqlConnection class>>open: connectionString user: user password: password [
+    | conn |
+    conn := self new.
+    conn connect: connectionString user: user password: password.
+    ^conn
+].
+
+# Instance methods
+MysqlConnection>>connect: connectionString [
+    <primitive mysqlConnectionConnect>
+    ^self
+].
+
+MysqlConnection>>connect: connectionString user: user [
+    <primitive mysqlConnectionConnect>
+    ^self
+].
+
+MysqlConnection>>connect: connectionString user: user password: password [
+    <primitive mysqlConnectionConnect>
+    ^self
+].
+
+MysqlConnection>>query: sql [
+    <primitive mysqlConnectionQuery>
+    ^nil
+].
+
+MysqlConnection>>execute: sql [
+    <primitive mysqlConnectionExecute>
+    ^false
+].
+
+MysqlConnection>>close [
+    <primitive mysqlConnectionClose>
+    ^self
+].
+
+MysqlConnection>>isConnected [
+    <primitive mysqlConnectionIsConnected>
+    ^false
+].
+
+MysqlConnection>>getLastError [
+    <primitive mysqlConnectionGetLastError>
+    ^nil
+].

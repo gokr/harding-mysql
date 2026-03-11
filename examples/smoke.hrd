@@ -1,0 +1,19 @@
+conn := MysqlConnection open: "127.0.0.1:4000/harding_mysql_demo" user: "root" password: "".
+
+conn isConnected ifFalse: [
+    | err |
+    "Connection failed" println.
+    err := conn getLastError.
+    err notNil ifTrue: [err println].
+].
+
+conn isConnected ifTrue: [
+    | result row |
+    "Connected to MySQL-compatible server" println.
+    result := conn query: "SELECT name, score FROM players ORDER BY score DESC".
+    [row := result next. row notNil] whileTrue: [
+        ((row at: 0) , " => " , ((row at: 1) printString)) println.
+    ].
+    result close.
+    conn close.
+].
