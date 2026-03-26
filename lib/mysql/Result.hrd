@@ -3,53 +3,30 @@
 # MySQL Result class
 #
 
-MysqlResult := Object derive: #().
+MysqlResult := Object derive: #()
 
 # Instance methods
-MysqlResult>>next [
-    <primitive mysqlResultNext>
-    ^nil
-].
-
-MysqlResult>>fields [
-    <primitive mysqlResultFields>
-    ^#()
-].
-
-MysqlResult>>rowCount [
-    <primitive mysqlResultRowCount>
-    ^0
-].
-
-MysqlResult>>columnCount [
-    <primitive mysqlResultColumnCount>
-    ^0
-].
-
-MysqlResult>>close [
-    <primitive mysqlResultClose>
-    ^self
-].
-
-MysqlResult>>at: index [
-    <primitive mysqlResultAt>
-    ^nil
-].
+MysqlResult>>next <primitive primitiveMysqlResultNext>
+MysqlResult>>fields <primitive primitiveMysqlResultFields>
+MysqlResult>>rowCount <primitive primitiveMysqlResultRowCount>
+MysqlResult>>columnCount <primitive primitiveMysqlResultColumnCount>
+MysqlResult>>close <primitive primitiveMysqlResultClose>
+MysqlResult>>at: index <primitive primitiveMysqlResultAt: index>
 
 # Utility method to get all rows as an array
 MysqlResult>>allRows [
     | rows row |
-    rows := Array new.
+    rows := Array new
     [row := self next. row notNil] whileTrue: [
-        rows add: row.
-    ].
+        rows add: row
+    ]
     ^rows
-].
+]
 
 # Utility method to get all rows and close result
 MysqlResult>>allRowsAndClose [
     | rows |
-    rows := self allRows.
-    self close.
+    rows := self allRows
+    self close
     ^rows
-].
+]

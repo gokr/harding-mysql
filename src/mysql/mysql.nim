@@ -36,63 +36,135 @@ proc registerConnectionPrimitives(interp: var Interpreter) =
     warn("MysqlConnection class not found")
     return
 
+  debug("Found MysqlConnection class, registering primitives")
+
   # Mark as Nim proxy
   connCls.isNimProxy = true
   connCls.hardingType = "MysqlConnection"
 
-  # Register new: primitive (class method)
-  let newMethod = createCoreMethod("new")
-  newMethod.nativeImpl = cast[pointer](mysqlConnectionNewImpl)
+  # Register primitive selectors used by declarative <primitive ...> methods.
+  let newMethod = createCoreMethod("primitiveMysqlConnectionNew")
+  newMethod.setNativeImpl(mysqlConnectionNewImpl)
   newMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "new", newMethod, isClassMethod = true)
+  connCls.classMethods["primitiveMysqlConnectionNew"] = newMethod
+  connCls.allClassMethods["primitiveMysqlConnectionNew"] = newMethod
 
-  # Register connect: primitive variants
-  let connectMethod = createCoreMethod("connect:")
-  connectMethod.nativeImpl = cast[pointer](mysqlConnectionConnectImpl)
+  # Also bind the public selectors directly so normal sends can bypass
+  # declarative primitive dispatch for external library classes.
+  let publicNewMethod = createCoreMethod("new")
+  publicNewMethod.setNativeImpl(mysqlConnectionNewImpl)
+  publicNewMethod.hasInterpreterParam = true
+  connCls.classMethods["new"] = publicNewMethod
+  connCls.allClassMethods["new"] = publicNewMethod
+
+  # Register connect: primitive variants - use full primitive names
+  let connectMethod = createCoreMethod("primitiveMysqlConnectionConnect:")
+  connectMethod.setNativeImpl(mysqlConnectionConnectImpl)
   connectMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "connect:", connectMethod)
+  connCls.methods["primitiveMysqlConnectionConnect:"] = connectMethod
+  connCls.allMethods["primitiveMysqlConnectionConnect:"] = connectMethod
 
-  let connectUserMethod = createCoreMethod("connect:user:")
-  connectUserMethod.nativeImpl = cast[pointer](mysqlConnectionConnectImpl)
+  let publicConnectMethod = createCoreMethod("connect:")
+  publicConnectMethod.setNativeImpl(mysqlConnectionConnectImpl)
+  publicConnectMethod.hasInterpreterParam = true
+  connCls.methods["connect:"] = publicConnectMethod
+  connCls.allMethods["connect:"] = publicConnectMethod
+
+  let connectUserMethod = createCoreMethod("primitiveMysqlConnectionConnect:user:")
+  connectUserMethod.setNativeImpl(mysqlConnectionConnectImpl)
   connectUserMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "connect:user:", connectUserMethod)
+  connCls.methods["primitiveMysqlConnectionConnect:user:"] = connectUserMethod
+  connCls.allMethods["primitiveMysqlConnectionConnect:user:"] = connectUserMethod
 
-  let connectUserPassMethod = createCoreMethod("connect:user:password:")
-  connectUserPassMethod.nativeImpl = cast[pointer](mysqlConnectionConnectImpl)
+  let publicConnectUserMethod = createCoreMethod("connect:user:")
+  publicConnectUserMethod.setNativeImpl(mysqlConnectionConnectImpl)
+  publicConnectUserMethod.hasInterpreterParam = true
+  connCls.methods["connect:user:"] = publicConnectUserMethod
+  connCls.allMethods["connect:user:"] = publicConnectUserMethod
+
+  let connectUserPassMethod = createCoreMethod("primitiveMysqlConnectionConnect:user:password:")
+  connectUserPassMethod.setNativeImpl(mysqlConnectionConnectImpl)
   connectUserPassMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "connect:user:password:", connectUserPassMethod)
+  connCls.methods["primitiveMysqlConnectionConnect:user:password:"] = connectUserPassMethod
+  connCls.allMethods["primitiveMysqlConnectionConnect:user:password:"] = connectUserPassMethod
+
+  let publicConnectUserPassMethod = createCoreMethod("connect:user:password:")
+  publicConnectUserPassMethod.setNativeImpl(mysqlConnectionConnectImpl)
+  publicConnectUserPassMethod.hasInterpreterParam = true
+  connCls.methods["connect:user:password:"] = publicConnectUserPassMethod
+  connCls.allMethods["connect:user:password:"] = publicConnectUserPassMethod
 
   # Register query: primitive
-  let queryMethod = createCoreMethod("query:")
-  queryMethod.nativeImpl = cast[pointer](mysqlConnectionQueryImpl)
+  let queryMethod = createCoreMethod("primitiveMysqlConnectionQuery:")
+  queryMethod.setNativeImpl(mysqlConnectionQueryImpl)
   queryMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "query:", queryMethod)
+  connCls.methods["primitiveMysqlConnectionQuery:"] = queryMethod
+  connCls.allMethods["primitiveMysqlConnectionQuery:"] = queryMethod
+
+  let publicQueryMethod = createCoreMethod("query:")
+  publicQueryMethod.setNativeImpl(mysqlConnectionQueryImpl)
+  publicQueryMethod.hasInterpreterParam = true
+  connCls.methods["query:"] = publicQueryMethod
+  connCls.allMethods["query:"] = publicQueryMethod
 
   # Register execute: primitive
-  let executeMethod = createCoreMethod("execute:")
-  executeMethod.nativeImpl = cast[pointer](mysqlConnectionExecuteImpl)
+  let executeMethod = createCoreMethod("primitiveMysqlConnectionExecute:")
+  executeMethod.setNativeImpl(mysqlConnectionExecuteImpl)
   executeMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "execute:", executeMethod)
+  connCls.methods["primitiveMysqlConnectionExecute:"] = executeMethod
+  connCls.allMethods["primitiveMysqlConnectionExecute:"] = executeMethod
+
+  let publicExecuteMethod = createCoreMethod("execute:")
+  publicExecuteMethod.setNativeImpl(mysqlConnectionExecuteImpl)
+  publicExecuteMethod.hasInterpreterParam = true
+  connCls.methods["execute:"] = publicExecuteMethod
+  connCls.allMethods["execute:"] = publicExecuteMethod
 
   # Register close primitive
-  let closeMethod = createCoreMethod("close")
-  closeMethod.nativeImpl = cast[pointer](mysqlConnectionCloseImpl)
+  let closeMethod = createCoreMethod("primitiveMysqlConnectionClose")
+  closeMethod.setNativeImpl(mysqlConnectionCloseImpl)
   closeMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "close", closeMethod)
+  connCls.methods["primitiveMysqlConnectionClose"] = closeMethod
+  connCls.allMethods["primitiveMysqlConnectionClose"] = closeMethod
+
+  let publicCloseMethod = createCoreMethod("close")
+  publicCloseMethod.setNativeImpl(mysqlConnectionCloseImpl)
+  publicCloseMethod.hasInterpreterParam = true
+  connCls.methods["close"] = publicCloseMethod
+  connCls.allMethods["close"] = publicCloseMethod
 
   # Register isConnected primitive
-  let isConnectedMethod = createCoreMethod("isConnected")
-  isConnectedMethod.nativeImpl = cast[pointer](mysqlConnectionIsConnectedImpl)
+  let isConnectedMethod = createCoreMethod("primitiveMysqlConnectionIsConnected")
+  isConnectedMethod.setNativeImpl(mysqlConnectionIsConnectedImpl)
   isConnectedMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "isConnected", isConnectedMethod)
+  connCls.methods["primitiveMysqlConnectionIsConnected"] = isConnectedMethod
+  connCls.allMethods["primitiveMysqlConnectionIsConnected"] = isConnectedMethod
+
+  let publicIsConnectedMethod = createCoreMethod("isConnected")
+  publicIsConnectedMethod.setNativeImpl(mysqlConnectionIsConnectedImpl)
+  publicIsConnectedMethod.hasInterpreterParam = true
+  connCls.methods["isConnected"] = publicIsConnectedMethod
+  connCls.allMethods["isConnected"] = publicIsConnectedMethod
 
   # Register getLastError primitive
-  let lastErrorMethod = createCoreMethod("getLastError")
-  lastErrorMethod.nativeImpl = cast[pointer](mysqlConnectionGetLastErrorImpl)
+  let lastErrorMethod = createCoreMethod("primitiveMysqlConnectionGetLastError")
+  lastErrorMethod.setNativeImpl(mysqlConnectionGetLastErrorImpl)
   lastErrorMethod.hasInterpreterParam = true
-  addMethodToClass(connCls, "getLastError", lastErrorMethod)
+  connCls.methods["primitiveMysqlConnectionGetLastError"] = lastErrorMethod
+  connCls.allMethods["primitiveMysqlConnectionGetLastError"] = lastErrorMethod
+
+  let publicLastErrorMethod = createCoreMethod("getLastError")
+  publicLastErrorMethod.setNativeImpl(mysqlConnectionGetLastErrorImpl)
+  publicLastErrorMethod.hasInterpreterParam = true
+  connCls.methods["getLastError"] = publicLastErrorMethod
+  connCls.allMethods["getLastError"] = publicLastErrorMethod
 
   debug("Registered MysqlConnection primitives")
+  
+  # Force rebuild of method tables to include new primitives
+  connCls.methodsDirty = true
+  connCls.version += 1
+  invalidateSubclasses(connCls)
 
 proc registerResultPrimitives(interp: var Interpreter) =
   ## Register MySQLResult primitives
@@ -111,43 +183,90 @@ proc registerResultPrimitives(interp: var Interpreter) =
   resultCls.isNimProxy = true
   resultCls.hardingType = "MysqlResult"
 
-  # Register next primitive
-  let nextMethod = createCoreMethod("next")
-  nextMethod.nativeImpl = cast[pointer](mysqlResultNextImpl)
+  # Register primitive selectors used by declarative <primitive ...> methods.
+  let nextMethod = createCoreMethod("primitiveMysqlResultNext")
+  nextMethod.setNativeImpl(mysqlResultNextImpl)
   nextMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "next", nextMethod)
+  resultCls.methods["primitiveMysqlResultNext"] = nextMethod
+  resultCls.allMethods["primitiveMysqlResultNext"] = nextMethod
+
+  let publicNextMethod = createCoreMethod("next")
+  publicNextMethod.setNativeImpl(mysqlResultNextImpl)
+  publicNextMethod.hasInterpreterParam = true
+  resultCls.methods["next"] = publicNextMethod
+  resultCls.allMethods["next"] = publicNextMethod
 
   # Register fields primitive
-  let fieldsMethod = createCoreMethod("fields")
-  fieldsMethod.nativeImpl = cast[pointer](mysqlResultFieldsImpl)
+  let fieldsMethod = createCoreMethod("primitiveMysqlResultFields")
+  fieldsMethod.setNativeImpl(mysqlResultFieldsImpl)
   fieldsMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "fields", fieldsMethod)
+  resultCls.methods["primitiveMysqlResultFields"] = fieldsMethod
+  resultCls.allMethods["primitiveMysqlResultFields"] = fieldsMethod
+
+  let publicFieldsMethod = createCoreMethod("fields")
+  publicFieldsMethod.setNativeImpl(mysqlResultFieldsImpl)
+  publicFieldsMethod.hasInterpreterParam = true
+  resultCls.methods["fields"] = publicFieldsMethod
+  resultCls.allMethods["fields"] = publicFieldsMethod
 
   # Register rowCount primitive
-  let rowCountMethod = createCoreMethod("rowCount")
-  rowCountMethod.nativeImpl = cast[pointer](mysqlResultRowCountImpl)
+  let rowCountMethod = createCoreMethod("primitiveMysqlResultRowCount")
+  rowCountMethod.setNativeImpl(mysqlResultRowCountImpl)
   rowCountMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "rowCount", rowCountMethod)
+  resultCls.methods["primitiveMysqlResultRowCount"] = rowCountMethod
+  resultCls.allMethods["primitiveMysqlResultRowCount"] = rowCountMethod
+
+  let publicRowCountMethod = createCoreMethod("rowCount")
+  publicRowCountMethod.setNativeImpl(mysqlResultRowCountImpl)
+  publicRowCountMethod.hasInterpreterParam = true
+  resultCls.methods["rowCount"] = publicRowCountMethod
+  resultCls.allMethods["rowCount"] = publicRowCountMethod
 
   # Register columnCount primitive
-  let colCountMethod = createCoreMethod("columnCount")
-  colCountMethod.nativeImpl = cast[pointer](mysqlResultColumnCountImpl)
+  let colCountMethod = createCoreMethod("primitiveMysqlResultColumnCount")
+  colCountMethod.setNativeImpl(mysqlResultColumnCountImpl)
   colCountMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "columnCount", colCountMethod)
+  resultCls.methods["primitiveMysqlResultColumnCount"] = colCountMethod
+  resultCls.allMethods["primitiveMysqlResultColumnCount"] = colCountMethod
+
+  let publicColCountMethod = createCoreMethod("columnCount")
+  publicColCountMethod.setNativeImpl(mysqlResultColumnCountImpl)
+  publicColCountMethod.hasInterpreterParam = true
+  resultCls.methods["columnCount"] = publicColCountMethod
+  resultCls.allMethods["columnCount"] = publicColCountMethod
 
   # Register close primitive
-  let closeMethod = createCoreMethod("close")
-  closeMethod.nativeImpl = cast[pointer](mysqlResultCloseImpl)
+  let closeMethod = createCoreMethod("primitiveMysqlResultClose")
+  closeMethod.setNativeImpl(mysqlResultCloseImpl)
   closeMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "close", closeMethod)
+  resultCls.methods["primitiveMysqlResultClose"] = closeMethod
+  resultCls.allMethods["primitiveMysqlResultClose"] = closeMethod
+
+  let publicCloseMethod = createCoreMethod("close")
+  publicCloseMethod.setNativeImpl(mysqlResultCloseImpl)
+  publicCloseMethod.hasInterpreterParam = true
+  resultCls.methods["close"] = publicCloseMethod
+  resultCls.allMethods["close"] = publicCloseMethod
 
   # Register at: primitive
-  let atMethod = createCoreMethod("at:")
-  atMethod.nativeImpl = cast[pointer](mysqlResultAtImpl)
+  let atMethod = createCoreMethod("primitiveMysqlResultAt:")
+  atMethod.setNativeImpl(mysqlResultAtImpl)
   atMethod.hasInterpreterParam = true
-  addMethodToClass(resultCls, "at:", atMethod)
+  resultCls.methods["primitiveMysqlResultAt:"] = atMethod
+  resultCls.allMethods["primitiveMysqlResultAt:"] = atMethod
+
+  let publicAtMethod = createCoreMethod("at:")
+  publicAtMethod.setNativeImpl(mysqlResultAtImpl)
+  publicAtMethod.hasInterpreterParam = true
+  resultCls.methods["at:"] = publicAtMethod
+  resultCls.allMethods["at:"] = publicAtMethod
 
   debug("Registered MysqlResult primitives")
+  
+  # Force rebuild of method tables to include new primitives
+  resultCls.methodsDirty = true
+  resultCls.version += 1
+  invalidateSubclasses(resultCls)
 
 proc registerErrorPrimitives(interp: var Interpreter) =
   ## Register MySQLError primitives

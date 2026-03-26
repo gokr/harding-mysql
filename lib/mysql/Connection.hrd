@@ -3,72 +3,38 @@
 # MySQL Connection class
 #
 
-MysqlConnection := Object derive: #().
+MysqlConnection := Object derive: #()
 
 # Class methods
-MysqlConnection class>>new [
-    <primitive mysqlConnectionNew>
-    ^self
-].
+MysqlConnection class>>new <primitive primitiveMysqlConnectionNew>
 
 MysqlConnection class>>open: connectionString [
     | conn |
-    conn := self new.
-    conn connect: connectionString.
+    conn := self new
+    conn connect: connectionString
     ^conn
-].
+]
 
 MysqlConnection class>>open: connectionString user: user [
     | conn |
-    conn := self new.
-    conn connect: connectionString user: user.
+    conn := self new
+    conn connect: connectionString user: user
     ^conn
-].
+]
 
 MysqlConnection class>>open: connectionString user: user password: password [
     | conn |
-    conn := self new.
-    conn connect: connectionString user: user password: password.
+    conn := self new
+    conn connect: connectionString user: user password: password
     ^conn
-].
+]
 
 # Instance methods
-MysqlConnection>>connect: connectionString [
-    <primitive mysqlConnectionConnect>
-    ^self
-].
-
-MysqlConnection>>connect: connectionString user: user [
-    <primitive mysqlConnectionConnect>
-    ^self
-].
-
-MysqlConnection>>connect: connectionString user: user password: password [
-    <primitive mysqlConnectionConnect>
-    ^self
-].
-
-MysqlConnection>>query: sql [
-    <primitive mysqlConnectionQuery>
-    ^nil
-].
-
-MysqlConnection>>execute: sql [
-    <primitive mysqlConnectionExecute>
-    ^false
-].
-
-MysqlConnection>>close [
-    <primitive mysqlConnectionClose>
-    ^self
-].
-
-MysqlConnection>>isConnected [
-    <primitive mysqlConnectionIsConnected>
-    ^false
-].
-
-MysqlConnection>>getLastError [
-    <primitive mysqlConnectionGetLastError>
-    ^nil
-].
+MysqlConnection>>connect: connectionString <primitive primitiveMysqlConnectionConnect: connectionString>
+MysqlConnection>>connect: connectionString user: user <primitive primitiveMysqlConnectionConnect: connectionString user: user>
+MysqlConnection>>connect: connectionString user: user password: password <primitive primitiveMysqlConnectionConnect: connectionString user: user password: password>
+MysqlConnection>>query: sql <primitive primitiveMysqlConnectionQuery: sql>
+MysqlConnection>>execute: sql <primitive primitiveMysqlConnectionExecute: sql>
+MysqlConnection>>close <primitive primitiveMysqlConnectionClose>
+MysqlConnection>>isConnected <primitive primitiveMysqlConnectionIsConnected>
+MysqlConnection>>getLastError <primitive primitiveMysqlConnectionGetLastError>
